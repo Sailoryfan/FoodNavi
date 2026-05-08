@@ -1,0 +1,22 @@
+HowToCook Recipe Parsing Report
+================================
+Total recipes parsed: 357
+Parse errors: 0
+Unique ingredients: 1365
+
+By category:
+  荤菜: 123
+  主食: 58
+  素菜: 40
+  海鲜水产: 27
+  早餐: 25
+  饮品: 23
+  汤羹: 23
+  甜品: 19
+  半成品: 10
+  调味料: 9
+
+Difficulty distribution:
+  简单: 49
+  中等: 210
+  困难: 98

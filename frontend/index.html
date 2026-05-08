@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>知食方舟 — 今天吃什么</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Loading overlay -->
+        <div id="loading-overlay" class="loading-overlay hidden">
+            <div class="spinner"></div>
+            <p class="loading-text">加载中...</p>
+        </div>
+
+        <!-- Toast notification -->
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- Main content area -->
+        <div id="page-container" class="page-container">
+
+            <!-- Tab 1: Home -->
+            <div id="page-home" class="page active">
+                <header class="page-header home-header">
+                    <div class="header-greeting">
+                        <h1 class="app-title">知食方舟</h1>
+                        <p class="greeting-text" id="greeting-text">今天想吃点什么?</p>
+                    </div>
+                </header>
+
+                <!-- Quick entry grid -->
+                <section class="quick-grid">
+                    <div class="quick-item" data-action="clear-fridge">
+                        <span class="quick-icon">🧊</span>
+                        <span class="quick-label">清冰箱</span>
+                    </div>
+                    <div class="quick-item" data-action="shopping-list">
+                        <span class="quick-icon">🛒</span>
+                        <span class="quick-label">采购清单</span>
+                    </div>
+                    <div class="quick-item" data-action="weekly-plan">
+                        <span class="quick-icon">📅</span>
+                        <span class="quick-label">周计划</span>
+                    </div>
+                    <div class="quick-item" data-action="random-recipe">
+                        <span class="quick-icon">🎲</span>
+                        <span class="quick-label">随机推荐</span>
+                    </div>
+                </section>
+
+                <!-- Daily recommendations by meal -->
+                <section id="daily-recommendations">
+                    <div class="section-block" id="section-breakfast">
+                        <div class="section-header">
+                            <h2>🌅 早餐推荐</h2>
+                            <button class="btn-refresh" data-meal="breakfast">换一批</button>
+                        </div>
+                        <div class="recipe-scroll" id="recipes-breakfast"></div>
+                    </div>
+                    <div class="section-block" id="section-lunch">
+                        <div class="section-header">
+                            <h2>☀️ 午餐推荐</h2>
+                            <button class="btn-refresh" data-meal="lunch">换一批</button>
+                        </div>
+                        <div class="recipe-scroll" id="recipes-lunch"></div>
+                    </div>
+                    <div class="section-block" id="section-dinner">
+                        <div class="section-header">
+                            <h2>🌙 晚餐推荐</h2>
+                            <button class="btn-refresh" data-meal="dinner">换一批</button>
+                        </div>
+                        <div class="recipe-scroll" id="recipes-dinner"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Tab 2: Recipes -->
+            <div id="page-recipes" class="page">
+                <header class="page-header">
+                    <h1>菜谱大全</h1>
+                </header>
+
+                <!-- Search bar -->
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="recipe-search" placeholder="搜索菜谱、食材..." autocomplete="off">
+                    <button id="search-btn" class="search-btn">搜索</button>
+                </div>
+
+                <!-- Filter tags -->
+                <div class="filter-scroll">
+                    <div class="filter-tags" id="recipe-filters">
+                        <button class="filter-tag active" data-category="">全部</button>
+                        <button class="filter-tag" data-category="荤菜">🥩 荤菜</button>
+                        <button class="filter-tag" data-category="素菜">🥬 素菜</button>
+                        <button class="filter-tag" data-category="主食">🍚 主食</button>
+                        <button class="filter-tag" data-category="汤羹">🥣 汤羹</button>
+                        <button class="filter-tag" data-category="海鲜水产">🦐 海鲜</button>
+                        <button class="filter-tag" data-category="早餐">🥐 早餐</button>
+                        <button class="filter-tag" data-category="甜品">🍰 甜品</button>
+                        <button class="filter-tag" data-category="饮品">🧃 饮品</button>
+                    </div>
+                </div>
+
+                <!-- Time filter tags -->
+                <div class="filter-scroll">
+                    <div class="filter-tags" id="time-filters">
+                        <button class="filter-tag active" data-time="">不限时间</button>
+                        <button class="filter-tag" data-time="fast">⚡ 快手菜</button>
+                        <button class="filter-tag" data-time="normal">🍳 家常菜</button>
+                        <button class="filter-tag" data-time="slow">🍲 慢炖菜</button>
+                        <button class="filter-tag" data-time="elaborate">👨‍🍳 功夫菜</button>
+                    </div>
+                </div>
+
+                <!-- Recipe grid -->
+                <div id="recipe-grid" class="recipe-grid"></div>
+
+                <!-- Load more -->
+                <div id="load-more" class="load-more hidden">
+                    <button id="load-more-btn" class="btn-load-more">加载更多</button>
+                </div>
+
+                <!-- Empty state -->
+                <div id="recipe-empty" class="empty-state hidden">
+                    <span class="empty-icon">🍽️</span>
+                    <p>暂无相关菜谱</p>
+                    <p class="empty-sub">换个关键词试试吧</p>
+                </div>
+            </div>
+
+            <!-- Tab 2 detail: Recipe detail view -->
+            <div id="page-recipe-detail" class="page">
+                <header class="page-header detail-header">
+                    <button class="back-btn" id="recipe-back">← 返回</button>
+                    <h1 id="detail-title">菜谱详情</h1>
+                    <span></span>
+                </header>
+                <div id="recipe-detail-content" class="detail-content"></div>
+            </div>
+
+            <!-- Tab 3: Assistant -->
+            <div id="page-assistant" class="page">
+                <header class="page-header">
+                    <h1>美食助手</h1>
+                </header>
+
+                <!-- Sub-tabs -->
+                <div class="sub-tabs">
+                    <button class="sub-tab active" data-subtab="clear-fridge">🧊 清冰箱</button>
+                    <button class="sub-tab" data-subtab="shopping">🛒 采购清单</button>
+                    <button class="sub-tab" data-subtab="weekly">📅 周计划</button>
+                    <button class="sub-tab" data-subtab="knowledge">📚 知识库</button>
+                </div>
+
+                <!-- Clear fridge section -->
+                <div id="subtab-clear-fridge" class="subtab-content active">
+                    <div class="fridge-input-area">
+                        <h3>告诉我你冰箱里有什么</h3>
+                        <p class="input-hint">输入食材名称，用逗号或空格分隔</p>
+                        <div class="fridge-input-group">
+                            <input type="text" id="fridge-input" placeholder="例如: 土豆, 鸡蛋, 番茄">
+                            <button id="fridge-search-btn" class="btn-primary">找菜谱</button>
+                        </div>
+                        <div class="fridge-tags" id="fridge-tags"></div>
+                    </div>
+                    <div id="fridge-results" class="fridge-results"></div>
+                    <div id="fridge-empty" class="empty-state hidden">
+                        <span class="empty-icon">🧊</span>
+                        <p>输入食材，帮你找到合适的菜谱</p>
+                    </div>
+                </div>
+
+                <!-- Shopping list section -->
+                <div id="subtab-shopping" class="subtab-content">
+                    <div id="shopping-list-container">
+                        <div id="shopping-empty" class="empty-state">
+                            <span class="empty-icon">🛒</span>
+                            <p>暂无采购清单</p>
+                            <p class="empty-sub">在菜谱详情中添加食材到清单</p>
+                        </div>
+                        <div id="shopping-list" class="shopping-list hidden"></div>
+                    </div>
+                </div>
+
+                <!-- Weekly plan section -->
+                <div id="subtab-weekly" class="subtab-content">
+                    <div id="weekly-plan-container">
+                        <div class="weekly-header">
+                            <h3>本周饮食计划</h3>
+                            <button id="refresh-weekly" class="btn-secondary">刷新计划</button>
+                        </div>
+                        <div id="weekly-plan" class="weekly-plan"></div>
+                        <div id="weekly-empty" class="empty-state hidden">
+                            <span class="empty-icon">📅</span>
+                            <p>暂无周计划</p>
+                            <p class="empty-sub">点击刷新获取推荐计划</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Knowledge base section -->
+                <div id="subtab-knowledge" class="subtab-content">
+                    <div class="knowledge-container">
+                        <div class="knowledge-filters" id="knowledge-filters">
+                            <button class="filter-tag active" data-kb-cat="">全部</button>
+                        </div>
+                        <div id="knowledge-list" class="knowledge-list"></div>
+                        <div id="knowledge-empty" class="empty-state hidden">
+                            <span class="empty-icon">📚</span>
+                            <p>暂无知识文章</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Profile -->
+            <div id="page-profile" class="page">
+                <header class="page-header">
+                    <h1>我的</h1>
+                </header>
+
+                <div class="profile-section">
+                    <div class="profile-card">
+                        <div class="profile-avatar">👨‍🍳</div>
+                        <h3>家庭设置</h3>
+                    </div>
+
+                    <div class="settings-group">
+                        <label class="setting-label">家庭人数</label>
+                        <div class="stepper">
+                            <button class="stepper-btn" data-action="decrease" data-target="family-count">-</button>
+                            <span id="family-count" class="stepper-value">3</span>
+                            <button class="stepper-btn" data-action="increase" data-target="family-count">+</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <label class="setting-label">成员类型</label>
+                        <div class="multi-select" id="member-types">
+                            <button class="select-tag" data-value="children">有儿童</button>
+                            <button class="select-tag" data-value="elderly">有老人</button>
+                            <button class="select-tag" data-value="pregnant">有孕妇</button>
+                            <button class="select-tag" data-value="adult">纯成人</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <label class="setting-label">口味偏好</label>
+                        <div class="multi-select" id="taste-prefs">
+                            <button class="select-tag" data-value="清淡">清淡</button>
+                            <button class="select-tag" data-value="鲜香">鲜香</button>
+                            <button class="select-tag" data-value="酸辣">酸辣</button>
+                            <button class="select-tag" data-value="甜味">甜味</button>
+                            <button class="select-tag" data-value="咸鲜">咸鲜</button>
+                            <button class="select-tag" data-value="麻辣">麻辣</button>
+                            <button class="select-tag" data-value="酸甜">酸甜</button>
+                            <button class="select-tag" data-value="酱香">酱香</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <label class="setting-label">忌口/过敏</label>
+                        <div class="multi-select" id="allergy-prefs">
+                            <button class="select-tag" data-value="海鲜过敏">海鲜过敏</button>
+                            <button class="select-tag" data-value="乳糖不耐">乳糖不耐</button>
+                            <button class="select-tag" data-value="坚果过敏">坚果过敏</button>
+                            <button class="select-tag" data-value="不吃辣">不吃辣</button>
+                            <button class="select-tag" data-value="不吃内脏">不吃内脏</button>
+                            <button class="select-tag" data-value="素食">素食</button>
+                            <button class="select-tag" data-value="不吃牛羊肉">不吃牛羊肉</button>
+                            <button class="select-tag" data-value="低盐饮食">低盐饮食</button>
+                        </div>
+                    </div>
+
+                    <button id="save-prefs" class="btn-primary btn-full">保存设置</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom tab bar -->
+        <nav class="tab-bar">
+            <button class="tab-item active" data-tab="home">
+                <span class="tab-icon">🏠</span>
+                <span class="tab-label">首页</span>
+            </button>
+            <button class="tab-item" data-tab="recipes">
+                <span class="tab-icon">📖</span>
+                <span class="tab-label">菜谱</span>
+            </button>
+            <button class="tab-item" data-tab="assistant">
+                <span class="tab-icon">🤖</span>
+                <span class="tab-label">助手</span>
+            </button>
+            <button class="tab-item" data-tab="profile">
+                <span class="tab-icon">👤</span>
+                <span class="tab-label">我的</span>
+            </button>
+        </nav>
+
+        <!-- Tip Modal -->
+        <div id="tip-modal" class="tip-modal hidden">
+            <div class="tip-modal-overlay"></div>
+            <div class="tip-modal-content">
+                <div class="tip-modal-header">
+                    <h3 id="tip-modal-title">烹饪技巧</h3>
+                    <button class="tip-modal-close" id="tip-modal-close">&times;</button>
+                </div>
+                <div class="tip-modal-body" id="tip-modal-body"></div>
+            </div>
+        </div>
+
+        <!-- Random Recommendation Modal -->
+        <div id="random-modal" class="tip-modal hidden">
+            <div class="tip-modal-overlay" id="random-overlay"></div>
+            <div class="tip-modal-content">
+                <div class="tip-modal-header">
+                    <h3>🎲 随机推荐</h3>
+                    <button class="tip-modal-close" id="random-close">&times;</button>
+                </div>
+                <div class="tip-modal-body">
+                    <div class="random-form">
+                        <div class="random-field">
+                            <label class="random-label">用餐人数</label>
+                            <div class="servings-btns">
+                                <button class="servings-btn" data-n="-1" data-target="random-count">−</button>
+                                <span class="servings-num" id="random-count">2</span>
+                                <button class="servings-btn" data-n="1" data-target="random-count">+</button>
+                                <span class="servings-unit">人份</span>
+                            </div>
+                        </div>
+                        <div class="random-field">
+                            <label class="random-label">餐次</label>
+                            <div class="filter-tags" id="random-meal-tags">
+                                <button class="filter-tag active" data-meal="">不限</button>
+                                <button class="filter-tag" data-meal="breakfast">🌅 早餐</button>
+                                <button class="filter-tag" data-meal="lunch">☀️ 午餐</button>
+                                <button class="filter-tag" data-meal="dinner">🌙 晚餐</button>
+                            </div>
+                        </div>
+                        <div class="random-field">
+                            <label class="random-label">口味偏好</label>
+                            <div class="random-taste-tags" id="random-taste-tags">
+                                <button class="select-tag" data-value="清淡">清淡</button>
+                                <button class="select-tag" data-value="鲜香">鲜香</button>
+                                <button class="select-tag" data-value="酸辣">酸辣</button>
+                                <button class="select-tag" data-value="麻辣">麻辣</button>
+                                <button class="select-tag" data-value="酸甜">酸甜</button>
+                                <button class="select-tag" data-value="咸鲜">咸鲜</button>
+                                <button class="select-tag" data-value="酱香">酱香</button>
+                            </div>
+                        </div>
+                        <div class="random-actions">
+                            <button class="btn-outline" id="btn-full-random">🎲 全随机</button>
+                            <button class="btn-primary" id="btn-pref-random">🔍 按偏好推荐</button>
+                        </div>
+                    </div>
+                    <div id="random-results" class="random-results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

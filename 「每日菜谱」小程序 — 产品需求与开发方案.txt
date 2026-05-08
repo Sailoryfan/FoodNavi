@@ -1,0 +1,525 @@
+「知食方舟」/「每日菜谱」小程序 — 产品需求与开发方案
+
+
+一、产品定位与核心价值
+
+一句话定位： 解决"今天吃什么"和"买什么菜"的每日难题，让家庭饮食更省心、更营养、更丰富。
+
+
+目标用户：
+
+家庭做饭的主力（25-55岁）
+有老人/儿童的家庭（对营养有额外要求）
+做饭新手（需要做法指导和食材采购建议）
+
+核心痛点与对应能力：
+
+
+痛点	产品能力
+每天不知道吃什么	每日智能推荐 + 随机推荐
+不知道买什么菜	根据菜谱反推采购清单
+买的菜用不完浪费	根据已有食材推荐菜谱，减少浪费
+口味单一/重复	营养均衡算法 + 不重复机制
+家有老幼饮食特殊	多人群适配推荐
+
+
+二、功能模块详细拆解
+
+模块 1：菜谱检索与浏览
+
+text
+text
+├── 分类检索
+│   ├── 按餐次：早餐 / 午餐 / 晚餐 / 加餐·甜品
+│   ├── 按菜系：川菜 / 粤菜 / 鲁菜 / 江浙菜 / 湘菜 / 东北菜 / 西餐 / 日韩料理 ...
+│   ├── 按类型：家常菜 / 汤羹 / 凉菜 / 主食 / 粥品 / 烘焙 / 饮品
+│   ├── 按食材：蔬菜 / 肉类 / 海鲜 / 豆制品 / 蛋奶 / 主食类
+│   └── 按人群：儿童餐 / 老人餐 / 减脂餐 / 孕妇餐 / 病后调理
+│
+├── 组合筛选（多条件交叉）
+│   ├── 食材A + 食材B → 匹配能做的菜
+│   ├── 30分钟内 + 家常菜 + 2人份
+│   └── 适合儿童 + 不辣 + 有鸡蛋
+│
+├── 菜谱详情页
+│   ├── 菜品图片
+│   ├── 食材清单（含用量，支持按人数缩放）
+│   ├── 分步骤做法（图文/视频）
+│   ├── 烹饪时长 / 难度等级
+│   ├── 营养信息（热量、蛋白质、脂肪、碳水、膳食纤维等）
+│   ├── 小贴士（火候、替代食材、保存方法）
+│   └── 收藏 / 加入推荐池
+
+模块 2：每日智能推荐
+
+text
+text
+├── 推荐逻辑
+│   ├── 基础层：随机推荐（从菜谱池中随机抽取）
+│   ├── 均衡层：近7天营养回顾 → 补足缺失营养素
+│   │   例：近3天蛋白质偏低 → 优先推荐高蛋白菜品
+│   ├── 偏好层：结合用户口味偏好（辣/清淡/酸甜等）
+│   ├── 人群层：如有儿童/老人 → 过滤不适合菜品 + 标注适配
+│   ├── 不重复机制：近7天已推荐过的菜品降权/不出现
+│   └── 季节层：当季食材优先推荐
+│
+├── 推荐呈现
+│   ├── 每日推荐：早餐1 + 午餐2-3菜 + 晚餐2-3菜 + 汤/粥1
+│   ├── 一键换一批（不满意可重新推荐）
+│   ├── 锁定某道菜（喜欢的保留，只换其余）
+│   └── 推荐理由标签（"补铁"、"当季蔬菜"、"孩子爱吃"）
+│
+└── 推荐设置
+    ├── 吃饭人数（影响份量和菜数）
+    ├── 口味偏好（多选：清淡/微辣/重辣/酸甜/咸鲜...）
+    ├── 忌口/过敏（花生/海鲜/牛奶/麸质...）
+    ├── 家庭成员标签（成人×2 / 儿童×1 / 老人×1）
+    └── 每餐菜品数量偏好
+
+模块 3：食材管理与采购推荐
+
+text
+text
+├── 场景A：从菜谱生成采购清单
+│   ├── 选定今日/本周菜谱 → 自动合并食材
+│   ├── 智能去重（多道菜用到葱姜蒜 → 合并总量）
+│   ├── 标注已有/需购买
+│   └── 生成采购清单（可分享/打印）
+│
+├── 场景B：冰箱里有什么 → 推荐能做的菜
+│   ├── 用户录入家中已有食材（支持语音/文字输入）
+│   ├── 系统匹配能做的菜品（主料匹配度 ≥ 80%）
+│   ├── 缺少的辅料标注
+│   └── 优先推荐能消耗即将过期食材的菜谱
+│
+└── 食材用量优化
+    ├── 一根胡萝卜 ≈ 200g → 推荐搭配用完的菜谱组合
+    ├── "买一次用多次"：推荐能分次使用同一食材的周菜谱
+    └── 食材保存建议（如何储存延长保鲜）
+
+模块 4：营养管理与饮食建议
+
+text
+text
+├── 营养追踪
+│   ├── 每日/每周营养摄入估算（基于已选菜谱）
+│   ├── 营养素雷达图（蛋白质/脂肪/碳水/维生素/矿物质/膳食纤维）
+│   ├── 与推荐摄入量对比 → 缺失提醒
+│   └── 周/月营养报告
+│
+├── 食用油推荐
+│   ├── 常用油对比（花生油/菜籽油/橄榄油/亚麻籽油/玉米油...）
+│   ├── 按烹饪方式推荐（高温炒/凉拌/煎炸/炖煮）
+│   ├── 按人群推荐（儿童/老人/三高人群）
+│   └── 油脂摄入量提醒
+│
+└── 饮食注意事项
+    ├── 季节性饮食建议（春季养肝/夏季祛湿/秋季润燥/冬季进补）
+    ├── 特殊人群饮食提醒（儿童补钙/老人低盐/孕妇叶酸...）
+    ├── 食物相克/搭配常识（基于科学依据，注明参考来源）
+    └── 节气饮食推荐
+
+模块 5：菜谱收藏与推荐池管理
+
+text
+text
+├── 我的菜谱池
+│   ├── 收藏的菜谱 → 自动纳入每日随机推荐池
+│   ├── 手动调整推荐频率
+│   │   ├── 高频（每周2-3次）
+│   │   ├── 中频（每周1次）
+│   │   ├── 低频（每月1-2次）
+│   │   └── 暂停推荐
+│   └── 自定义菜谱录入（用户上传自己的拿手菜）
+│
+└── 智能频率调节
+    ├── 基于用户反馈自动调整（标记"吃腻了"→ 降频）
+    ├── 季节性频率调整（冬天汤类升频，夏天凉菜升频）
+    └── 新菜谱尝鲜机制（定期引入新菜谱保持新鲜感）
+
+模块 6：周/月菜谱规划
+
+text
+text
+├── 周菜谱规划
+│   ├── 自动生成一周菜谱方案（可手动调整）
+│   ├── 一键替换某一天的方案
+│   ├── 查看本周营养总览
+│   ├── 一键生成本周采购清单
+│   └── 保存历史周方案（可复用）
+│
+├── 月度回顾
+│   ├── 本月吃了什么统计（菜品分布图）
+│   ├── 营养趋势图
+│   ├── 食材花费估算
+│   ├── 口味分布（辣/清淡/酸甜占比）
+│   └── 调整建议（"本月海鲜偏少，建议增加"）
+│
+└── 优化建议
+    ├── 基于历史数据的个性化建议
+    ├── 同类菜品替换推荐（吃腻红烧肉 → 试试东坡肉）
+    └── 营养缺口补足方案
+
+
+三、信息架构（页面结构）
+
+text
+text
+小程序页面结构
+│
+├── 首页（Tab 1）
+│   ├── 今日推荐菜谱（早/午/晚卡片）
+│   ├── 快捷入口：食材找菜 / 采购清单
+│   └── 饮食小贴士
+│
+├── 菜谱库（Tab 2）
+│   ├── 搜索栏
+│   ├── 分类入口（宫格导航）
+│   ├── 热门菜谱 / 应季推荐
+│   └── 筛选面板
+│
+├── 智能助手（Tab 3）
+│   ├── 食材找菜（输入已有食材）
+│   ├── 采购清单生成
+│   ├── 周菜谱规划
+│   └── 营养报告
+│
+├── 我的（Tab 4）
+│   ├── 家庭成员设置
+│   ├── 口味偏好设置
+│   ├── 我的菜谱池（收藏+频率管理）
+│   ├── 历史菜谱记录
+│   └── 饮食建议（油品推荐/注意事项）
+│
+└── 子页面
+    ├── 菜谱详情页
+    ├── 采购清单详情页
+    ├── 营养报告页
+    ├── 周菜谱规划页
+    └── 月度回顾页
+
+
+四、技术架构与开发思路
+
+4.1 整体架构
+
+text
+text
+┌─────────────────────────────────────────────┐
+│                   前端层                       │
+│   微信小程序（原生 / Taro / uni-app）          │
+├─────────────────────────────────────────────┤
+│                   接口层                       │
+│   API Gateway + 鉴权                          │
+├─────────────────────────────────────────────┤
+│                   业务层                       │
+│   菜谱服务 │ 推荐引擎 │ 营养计算 │ 用户服务    │
+├─────────────────────────────────────────────┤
+│                   数据层                       │
+│   MySQL（业务数据）│ Redis（缓存）│ ES（搜索）  │
+├─────────────────────────────────────────────┤
+│                   AI层（可选/后期）             │
+│   LLM接口（智能推荐理由生成/饮食建议生成）      │
+└─────────────────────────────────────────────┘
+
+4.2 技术选型建议
+
+层级	推荐方案	说明
+前端	微信小程序原生 或 uni-app	原生性能好；uni-app 可跨端
+后端	Node.js (Express/Nest) 或 Python (FastAPI)	快速开发，生态丰富
+数据库	MySQL + Redis	MySQL 存菜谱/用户数据；Redis 缓存推荐结果
+搜索	Elasticsearch（后期）	初期可用 MySQL 全文搜索，后期上 ES
+推荐算法	规则引擎（初期）→ 协同过滤（后期）	初期基于规则足够，后期引入机器学习
+AI能力	接入大模型 API	生成推荐理由、饮食建议文案、智能对话
+部署	云服务器 / Serverless	小程序云开发可快速启动
+
+4.3 核心数据库设计
+
+sql
+sql
+-- 菜谱主表
+CREATE TABLE recipes (
+    id              BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name            VARCHAR(100) NOT NULL COMMENT '菜名',
+    description     TEXT COMMENT '简介',
+    cover_image     VARCHAR(500) COMMENT '封面图URL',
+    meal_type       TINYINT COMMENT '餐次: 1早餐 2午餐 3晚餐 4通用',
+    cuisine_type    VARCHAR(50) COMMENT '菜系',
+    dish_type       VARCHAR(50) COMMENT '类型: 家常菜/汤羹/凉菜...',
+    difficulty      TINYINT COMMENT '难度: 1简单 2中等 3困难',
+    cook_time       INT COMMENT '烹饪时长(分钟)',
+    servings        INT DEFAULT 2 COMMENT '默认几人份',
+    calories        DECIMAL(8,2) COMMENT '总热量(kcal)',
+    protein         DECIMAL(8,2) COMMENT '蛋白质(g)',
+    fat             DECIMAL(8,2) COMMENT '脂肪(g)',
+    carbs           DECIMAL(8,2) COMMENT '碳水(g)',
+    fiber           DECIMAL(8,2) COMMENT '膳食纤维(g)',
+    suitable_child  TINYINT DEFAULT 0 COMMENT '适合儿童',
+    suitable_elder  TINYINT DEFAULT 0 COMMENT '适合老人',
+    spicy_level     TINYINT DEFAULT 0 COMMENT '辣度: 0-5',
+    season          VARCHAR(20) COMMENT '适合季节: spring,summer,autumn,winter,all',
+    steps           JSON COMMENT '做法步骤 [{step:1, desc:"", img:""}]',
+    tips            TEXT COMMENT '小贴士',
+    status          TINYINT DEFAULT 1,
+    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 食材表
+CREATE TABLE ingredients (
+    id              BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name            VARCHAR(100) NOT NULL,
+    category        VARCHAR(50) COMMENT '分类: 蔬菜/肉类/海鲜/调味料...',
+    storage_tip     TEXT COMMENT '保存建议',
+    shelf_life_days INT COMMENT '常温保质天数',
+    avg_price       DECIMAL(8,2) COMMENT '参考均价(元/斤)',
+    season          VARCHAR(50) COMMENT '当季月份'
+);
+
+-- 菜谱-食材关联表
+CREATE TABLE recipe_ingredients (
+    id              BIGINT PRIMARY KEY AUTO_INCREMENT,
+    recipe_id       BIGINT NOT NULL,
+    ingredient_id   BIGINT NOT NULL,
+    amount          VARCHAR(50) COMMENT '用量: "200g"/"2根"/"适量"',
+    amount_grams    DECIMAL(8,2) COMMENT '克数(用于计算)',
+    is_main         TINYINT DEFAULT 1 COMMENT '是否主料',
+    is_optional     TINYINT DEFAULT 0 COMMENT '是否可选',
+    substitute      VARCHAR(200) COMMENT '可替代食材'
+);
+
+-- 用户偏好表
+CREATE TABLE user_preferences (
+    id              BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id         BIGINT NOT NULL,
+    family_size     INT COMMENT '用餐人数',
+    taste_prefs     JSON COMMENT '["清淡","微辣","酸甜"]',
+    allergies       JSON COMMENT '忌口: ["花生","海鲜"]',
+    family_members  JSON COMMENT '[{label:"爸爸",type:"adult"},{label:"宝宝",type:"child",age:4}]',
+    oil_pref        VARCHAR(50) COMMENT '常用油',
+    daily_budget    DECIMAL(8,2) COMMENT '每日食材预算'
+);
+
+-- 用户菜谱池（收藏+频率）
+CREATE TABLE user_recipe_pool (
+    id              BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id         BIGINT NOT NULL,
+    recipe_id       BIGINT NOT NULL,
+    frequency       VARCHAR(20) DEFAULT 'medium' COMMENT 'high/medium/low/paused',
+    added_source    VARCHAR(20) COMMENT 'auto/system/manual',
+    last_cooked_at  DATETIME COMMENT '上次做的时间',
+    cook_count      INT DEFAULT 0 COMMENT '做了几次',
+    feedback        VARCHAR(20) COMMENT 'like/dislike/bored'
+);
+
+-- 每日推荐记录
+CREATE TABLE daily_recommendations (
+    id              BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id         BIGINT NOT NULL,
+    recommend_date  DATE NOT NULL,
+    meal_type       TINYINT COMMENT '餐次',
+    recipe_ids      JSON COMMENT '推荐的菜谱ID列表',
+    accepted_ids    JSON COMMENT '用户采纳的菜谱ID',
+    rejected_ids    JSON COMMENT '用户拒绝的菜谱ID',
+    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 采购清单
+CREATE TABLE shopping_lists (
+    id              BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id         BIGINT NOT NULL,
+    list_date       DATE,
+    items           JSON COMMENT '[{ingredient_id, name, amount, unit, bought:false}]',
+    source          VARCHAR(20) COMMENT 'from_recipes/manual',
+    recipe_ids      JSON COMMENT '关联的菜谱',
+    status          TINYINT DEFAULT 0 COMMENT '0进行中 1已完成'
+);
+
+4.4 推荐算法设计（初期规则引擎）
+
+python
+python
+# 推荐算法伪代码 — 规则引擎方案
+
+def generate_daily_recommendation(user_id, meal_type):
+
+    # Step 1: 获取用户偏好
+    prefs = get_user_preferences(user_id)
+
+    # Step 2: 基础筛选（硬性条件过滤）
+    candidates = Recipe.query.filter(
+        meal_type=meal_type,
+        spicy_level <= prefs.max_spicy,
+        exclude(allergies=prefs.allergies),
+        if has_child: suitable_child=True,
+        if has_elder: suitable_elder=True,
+    )
+
+    # Step 3: 排除近期重复
+    recent_recipes = get_recent_recommendations(user_id, days=7)
+    candidates = candidates.exclude(id__in=recent_recipes)
+
+    # Step 4: 营养均衡加分
+    nutrition_gap = calculate_nutrition_gap(user_id, days=7)
+    # 例: 蛋白质不足 → 高蛋白菜品加分
+    for recipe in candidates:
+        recipe.score = base_score
+        if nutrition_gap.protein < threshold:
+            recipe.score += recipe.protein * protein_weight
+        if nutrition_gap.fiber < threshold:
+            recipe.score += recipe.fiber * fiber_weight
+
+    # Step 5: 用户偏好加分
+    for recipe in candidates:
+        if recipe.id in user_recipe_pool:
+            recipe.score += frequency_bonus[recipe.frequency]
+        if recipe.cuisine_type in prefs.favorite_cuisines:
+            recipe.score += cuisine_bonus
+
+    # Step 6: 季节性加分
+    current_season = get_current_season()
+    for recipe in candidates:
+        if recipe.season == current_season:
+            recipe.score += season_bonus
+
+    # Step 7: 食材利用率加分（减少浪费）
+    if user_fridge_items:
+        for recipe in candidates:
+            match_rate = calculate_ingredient_match(recipe, user_fridge_items)
+            recipe.score += match_rate * fridge_bonus
+
+    # Step 8: 排序并选取
+    candidates.sort(by='score', descending=True)
+
+    # 多道菜时确保多样性（荤素搭配、烹饪方式不同）
+    selected = []
+    for recipe in candidates:
+        if is_diverse_enough(selected, recipe):
+            selected.append(recipe)
+        if len(selected) >= target_count:
+            break
+
+    return selected
+
+
+五、需要准备的信息与数据
+
+5.1 菜谱数据（核心资产）
+
+数据项	说明	数量建议
+菜谱名称	中文菜名	初期 500-1000 道
+分类标签	餐次/菜系/类型/人群	每道菜 3-5 个标签
+食材清单	主料+辅料+用量	精确到克数
+做法步骤	分步骤文字描述	3-10 步
+菜品图片	高清封面图+步骤图	每道菜 3-8 张
+营养信息	热量/蛋白质/脂肪/碳水/纤维	参考《中国食物成分表》
+人群适配	是否适合儿童/老人/忌辣等	布尔值标签
+季节适配	适合哪个季节	春夏秋冬/四季
+
+数据来源建议：
+
+公开菜谱数据集（下厨房、豆果美食 API/爬虫需注意版权）
+中国营养学会《中国居民膳食指南》
+《中国食物成分表》（标准版）
+自建内容团队编辑
+用户 UGC 上传
+
+5.2 食材数据
+
+数据项	说明
+食材名称	标准化名称
+分类	蔬菜/肉类/海鲜/蛋奶/豆制品/谷物/调味料/干货
+常见别名	如"西红柿"="番茄"
+营养成分	每100g的营养素含量
+应季月份	1-12月
+参考价格	市场均价（可选）
+保存方法	冷藏/冷冻/常温 + 保质天数
+常见搭配	常一起出现的食材
+
+5.3 饮食知识库
+
+类别	内容
+膳食指南	中国居民膳食指南（2022版）推荐量
+人群营养需求	儿童/青少年/成人/孕妇/老人的每日推荐摄入量
+食用油知识	各类油脂的烟点、脂肪酸比例、适用烹饪方式
+季节饮食	二十四节气饮食建议
+烹饪技巧	常见烹饪方法的要点和注意事项
+营养素知识	各种维生素/矿物质的功能、食物来源、缺乏症状
+
+5.4 推荐算法所需参数
+
+text
+text
+├── 营养推荐摄入量表（按年龄/性别/活动量）
+├── 菜品分类权重配置（荤素比例、主食搭配规则）
+├── 季节性食材优先级表
+├── 口味标签体系（标准化的口味分类）
+├── 食材替代关系表（没有A可用B替代）
+└── 常见搭配规则（哪些菜适合一起上桌）
+
+
+六、开发路线图建议
+
+Phase 1 — MVP（4-6 周）
+
+目标：跑通核心流程，验证用户需求
+
+
+ 菜谱数据录入（200-300道家常菜）
+ 菜谱浏览 + 分类筛选 + 搜索
+ 菜谱详情页（食材+做法+营养）
+ 每日随机推荐（基础随机 + 不重复）
+ 用户口味偏好设置
+ 收藏菜谱
+
+Phase 2 — 智能推荐（3-4 周）
+
+目标：推荐更精准，解决"买什么菜"
+
+
+ 基于营养的智能推荐算法
+ 家庭成员设置（儿童/老人）
+ 食材找菜（输入已有食材 → 推荐菜谱）
+ 采购清单生成
+ 菜谱池频率管理
+
+Phase 3 — 规划与优化（3-4 周）
+
+目标：周/月规划能力，形成使用闭环
+
+
+ 周菜谱自动规划
+ 营养周报
+ 月度回顾与建议
+ 食用油推荐
+ 饮食注意事项推送
+ 用户自定义菜谱录入
+
+Phase 4 — 进阶能力（持续迭代）
+
+ 接入大模型生成推荐理由和饮食建议
+ 菜谱社区（用户分享）
+ 智能冰箱管理（拍照识别食材）
+ 电商平台对接（一键购买食材）
+ 语音助手（"今天中午做什么好？"）
+
+
+七、关键注意事项
+
+1. 数据质量是生命线
+菜谱的准确性（食材用量、步骤清晰度、营养数据）直接决定用户体验。建议初期人工审核每一道菜谱，宁少勿滥。
+
+
+2. 推荐冷启动问题
+新用户没有历史数据时，推荐质量可能不高。解决方式：首次使用时引导用户完成口味测试（5-8个问题快速画像）。
+
+
+3. 避免信息过载
+不要一次推荐太多菜品。每餐推荐 2-3 个方案即可，给选择但不造成决策疲劳。
+
+
+4. 食材数据标准化
+"葱"、"大葱"、"小葱"、"香葱"需要标准化为同一食材的不同品种，否则匹配会失败。这是数据清洗的重点工作。
+
+
+5. 版权合规
+使用他人菜谱内容需注意版权。建议：自建内容为主，用户上传为辅，引用数据标注来源。
